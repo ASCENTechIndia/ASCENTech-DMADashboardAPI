@@ -1,5 +1,8 @@
 const { executeQuery } = require('../../../db/queryExecutor');
 
+/**
+ * 1. Get Departments (Vibhag) by ULB
+ */
 async function repoGetDepartments(ulbId = 1670) {
   const sql = `
     SELECT DISTINCT 
@@ -26,6 +29,9 @@ async function repoGetDepartments(ulbId = 1670) {
   }));
 }
 
+/**
+ * 2. Get Services by ULB & Department
+ */
 async function repoGetServices(ulbId = 1670, deptId = null) {
   const sql = `
     SELECT 
@@ -63,12 +69,19 @@ async function repoGetServices(ulbId = 1670, deptId = null) {
 }
 
 
+/**
+ * Returns '01-APR-YYYY' for the current financial year start.
+ * Financial year starts on 1 April.
+ */
 function getFinancialYearStart() {
   const now = new Date();
   const year = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
   return `01-APR-${year}`;
 }
 
+/**
+ * 3. Get Table Data & KPI Cards Summary
+ */
 async function repoTableData({
   ulbId = 1670,
   deptId = null,
@@ -77,7 +90,7 @@ async function repoTableData({
   toDate = null,
   status = null,
 } = {}) {
-
+  // Default: show data from 1st April of current financial year
   const effectiveFromDate = fromDate || getFinancialYearStart();
 
   let sql = `
@@ -111,6 +124,7 @@ async function repoTableData({
     binds.serviceId = Number(serviceId);
   }
 
+  // Always apply fromDate filter (defaults to 1 April of current financial year)
   sql += ` AND TRUNC(app_date) >= TO_DATE(:fromDate, 'DD-MON-YYYY')`;
   binds.fromDate = effectiveFromDate;
 

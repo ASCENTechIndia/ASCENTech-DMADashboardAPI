@@ -14,6 +14,9 @@ function requestMeta(req) {
   };
 }
 
+/**
+ * 1. Get Departments (Vibhag) Dropdown
+ */
 async function getDepartments(req, res, next) {
   try {
     const ulbId = req.query.ulbId ? parseInt(req.query.ulbId, 10) : (req.user?.ulbId || 1670);
@@ -26,6 +29,9 @@ async function getDepartments(req, res, next) {
   }
 }
 
+/**
+ * 2. Get Services by Department Dropdown
+ */
 async function getServices(req, res, next) {
   try {
     const ulbId = req.query.ulbId ? parseInt(req.query.ulbId, 10) : (req.user?.ulbId || 1670);
@@ -39,6 +45,9 @@ async function getServices(req, res, next) {
   }
 }
 
+/**
+ * 3. Get Table Data & KPI Cards Summary
+ */
 async function getTableData(req, res, next) {
   try {
     const filters = {
