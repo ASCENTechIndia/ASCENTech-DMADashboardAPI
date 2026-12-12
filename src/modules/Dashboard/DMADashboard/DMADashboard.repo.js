@@ -1,4 +1,4 @@
-
+﻿
 const oracledb = require('oracledb');
 const { executeQuery } = require('../../../db/queryExecutor');
 const { executeProcedure } = require('../../../db/procedureExecutor');
@@ -191,11 +191,11 @@ const fetchDashboardDataNew = async (req, res) => {
           -- RTS card always first
           CASE WHEN x.var_dasdboard_modulecode = 'RTS' THEN 0 ELSE 1 END,
           -- Cards with all-zero data pushed to bottom
-          CASE WHEN NVL(x.total_column1,0) = 0
-                AND NVL(x.total_column2,0) = 0
-                AND NVL(x.total_column3,0) = 0
-               THEN 1 ELSE 0 END,
-          x.num_module_orderby
+          --CASE WHEN NVL(x.total_column1,0) = 0
+                --AND NVL(x.total_column2,0) = 0
+               -- AND NVL(x.total_column3,0) = 0
+               --THEN 1 ELSE 0 END,
+          x.num_module_orderby ASC
         RETURNING CLOB
       ) AS dashboard_json
       FROM (
@@ -267,7 +267,7 @@ const fetchDashboardDataNew = async (req, res) => {
           d.var_dasdboard_modulecode,
           m.var_module_title,
           m.num_seqno
-        ORDER BY m.num_seqno
+        -- ORDER BY m.num_seqno
       ) x
     `;
    
