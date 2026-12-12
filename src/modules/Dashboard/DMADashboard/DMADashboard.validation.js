@@ -72,6 +72,34 @@ const estateStatsQuerySchema = z.object({
   ulbId: z.union([z.coerce.number().int().min(0), z.literal('ALL'), z.literal('')]).optional()
 }).passthrough();
 
+const dhuleDashboardFetchQuerySchema = z.object({
+
+  ulbid: z.union([
+    z.coerce.number().int().positive(),
+    z.literal('ALL'),
+    z.literal('')
+  ]).optional(),
+
+  userId: z.string().optional(),
+
+  flag: z.string().optional(),
+
+  startdt: z.string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .or(z.literal(''))
+    .optional(),
+
+  enddt: z.string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .or(z.literal(''))
+    .optional(),
+
+  status: z.string().optional(),
+
+  statusid: z.string().optional()
+
+}).passthrough();
+
 module.exports = {
   dmaDashboardQuerySchema,
   lastSyncDateQuerySchema,
@@ -84,4 +112,5 @@ module.exports = {
   monthwiseFetchQuerySchema,
   waterTaxTotalDemandQuerySchema,
   estateStatsQuerySchema,
+  dhuleDashboardFetchQuerySchema
 };

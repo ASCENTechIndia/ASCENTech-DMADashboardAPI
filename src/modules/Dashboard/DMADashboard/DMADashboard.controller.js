@@ -1,4 +1,4 @@
-const { fetchDashboardData, fetchLastSyncDateData, fetchULBListData, fetchRTSULBWise, fetchRTSULBDeptWise, fetchRTSULBServiceWise, fetchRTSStatusWise, fetchRTSApplicationDetail, fetchMonthwiseData, fetchWaterTaxTotalDemandData, fetchEstateStatsData } = require('./DMADashboard.service');
+const { fetchDashboardData, fetchLastSyncDateData, fetchULBListData, fetchRTSULBWise, fetchRTSULBDeptWise, fetchRTSULBServiceWise, fetchRTSStatusWise, fetchRTSApplicationDetail, fetchMonthwiseData, fetchWaterTaxTotalDemandData, fetchEstateStatsData ,fetchDhuleDashboardDataService } = require('./DMADashboard.service');
 const { logApiSuccess, logApiError } = require('../../../utils/log');
 
 /**
@@ -175,6 +175,19 @@ async function estateStatsHandler(req, res, next) {
   }
 }
 
+async function dhuleDashboardFetchHandler(req, res, next) {
+  try {
+    logApiSuccess(req, 200, {}, 'Dhule Dashboard Fetch request initiated');
+
+    return await fetchDhuleDashboardDataService(req, res);
+  } catch (error) {
+    logApiError(req, 500, error.message, 'Dhule Dashboard Fetch error');
+    return next(error);
+  }
+}
+
+
+
 module.exports = {
   monthwiseFetchHandler,
   dmaDashboardHandler,
@@ -187,4 +200,6 @@ module.exports = {
   rtsApplicationDetailHandler,
   waterTaxTotalDemandHandler,
   estateStatsHandler,
+  dhuleDashboardFetchHandler,
+  dhuleDashboardFetchHandler
 };

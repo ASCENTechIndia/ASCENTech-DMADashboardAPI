@@ -1,8 +1,8 @@
 const express = require('express');
 const validate = require('../../../middleware/validate.middleware');
 const { authRequired } = require('../../../middleware/auth');
-const { dmaDashboardQuerySchema, lastSyncDateQuerySchema, ulbListQuerySchema, rtsULBWiseQuerySchema, rtsULBDeptWiseQuerySchema, rtsULBServiceWiseQuerySchema, rtsStatusWiseQuerySchema, rtsApplicationDetailQuerySchema, monthwiseFetchQuerySchema, waterTaxTotalDemandQuerySchema, estateStatsQuerySchema } = require('./DMADashboard.validation');
-const { dmaDashboardHandler, lastSyncDateHandler, ulbListHandler, rtsULBWiseHandler, rtsULBDeptWiseHandler, rtsULBServiceWiseHandler, rtsStatusWiseHandler, rtsApplicationDetailHandler, monthwiseFetchHandler, waterTaxTotalDemandHandler, estateStatsHandler } = require('./DMADashboard.controller');
+const { dmaDashboardQuerySchema, lastSyncDateQuerySchema, ulbListQuerySchema, rtsULBWiseQuerySchema, rtsULBDeptWiseQuerySchema, rtsULBServiceWiseQuerySchema, rtsStatusWiseQuerySchema, rtsApplicationDetailQuerySchema, monthwiseFetchQuerySchema, waterTaxTotalDemandQuerySchema, estateStatsQuerySchema , dhuleDashboardFetchQuerySchema} = require('./DMADashboard.validation');
+const { dmaDashboardHandler, lastSyncDateHandler, ulbListHandler, rtsULBWiseHandler, rtsULBDeptWiseHandler, rtsULBServiceWiseHandler, rtsStatusWiseHandler, rtsApplicationDetailHandler, monthwiseFetchHandler, waterTaxTotalDemandHandler, estateStatsHandler , dhuleDashboardFetchHandler} = require('./DMADashboard.controller');
 
 
 const router = express.Router();
@@ -128,6 +128,13 @@ router.get(
   '/EstateStats',
   validate(estateStatsQuerySchema, { source: 'query' }),
   estateStatsHandler
+);
+
+
+router.get(
+  '/DhuleDashboardFetch',
+  validate(dhuleDashboardFetchQuerySchema, { source: 'query' }),
+  dhuleDashboardFetchHandler
 );
 
 module.exports = router;

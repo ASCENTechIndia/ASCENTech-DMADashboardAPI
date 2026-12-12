@@ -2,6 +2,7 @@
 const oracledb = require('oracledb');
 const { executeQuery } = require('../../../db/queryExecutor');
 const { executeProcedure } = require('../../../db/procedureExecutor');
+const { logApiSuccess, logApiError } = require('../../../utils/log');
 
 function normalizeUserId(userId) {
   const value = String(userId || '').trim();
@@ -833,6 +834,158 @@ const fetchEstateStats = async (req, res) => {
   }
 };
 
+const fetchDhuleDashboardData = async (req, res) => {
+  let dbFlag = '';
+
+  try {
+    // ULB ID
+    const rawUlbId = req.query?.ulbid;
+
+    const ulbId = isValidUlbId(rawUlbId)
+      ? Number(rawUlbId)
+      : 0;
+
+    // User ID
+    const userId =
+      req.user?.userid ||
+      req.query?.userId ||
+      '1';
+
+    // Dashboard filters
+    const flag = req.query?.flag || '';
+
+    dbFlag = flag.toUpperCase().trim();
+
+    const startDate = req.query?.startdt || null;
+    const endDate = req.query?.enddt || null;
+
+    const status = req.query?.status || '';
+    const statusId = req.query?.statusid || '';
+
+    // Convert dates into JavaScript Date objects for Oracle DATE binds
+    const oracleStartDate = startDate
+      ? new Date(`${startDate}T00:00:00`)
+      : null;
+
+    const oracleEndDate = endDate
+      ? new Date(`${endDate}T23:59:59`)
+      : null;
+
+    console.log(
+      `[DhuleDashboardFetch] ulbId=${ulbId}, flag=${dbFlag}, startdt=${startDate}, enddt=${endDate}, status=${status}, statusid=${statusId}`
+    );
+
+    // Oracle procedure parameters
+    const procedureParams = [
+      {
+        value: normalizeUserId(userId),
+        type: oracledb.STRING
+      },
+      {
+        value: ulbId,
+        type: oracledb.NUMBER
+      },
+      {
+        value: dbFlag,
+        type: oracledb.STRING
+      },
+      {
+        value: oracleStartDate,
+        type: oracledb.DATE
+      },
+      {
+        value: oracleEndDate,
+        type: oracledb.DATE
+      },
+      {
+        value: status,
+        type: oracledb.STRING
+      },
+      {
+        value: statusId,
+        type: oracledb.STRING
+      },
+      {
+        out: true,
+        type: oracledb.NUMBER
+      },
+      {
+        out: true,
+        type: oracledb.STRING
+      },
+      {
+        out: true,
+        type: oracledb.CLOB
+      }
+    ];
+
+    // Execute Oracle procedure
+    const result = await executeProcedure({
+      name: 'admins.aoma_dhuledashboard_fetch',
+      params: procedureParams
+    });
+
+    // Procedure execution validation
+    if (!result.success || !result.outBinds) {
+      return res.status(500).json({
+        success: false,
+        message: 'Procedure execution failed'
+      });
+    }
+
+    // Get output parameters
+    const {
+      p8: errCode,
+      p9: errMsg,
+      p10: clobString
+    } = result.outBinds;
+
+    // Oracle convention: 9999 or 0 = success
+    const isDbError =
+      errCode != null &&
+      errCode !== 0 &&
+      errCode !== 9999;
+
+    if (isDbError) {
+      return res.status(400).json({
+        success: false,
+        message: errMsg || 'Error from DB',
+        errorCode: errCode
+      });
+    }
+
+    // Parse CLOB JSON response
+    let parsedData = [];
+
+    if (clobString) {
+      parsedData = JSON.parse(
+        fixDecimalsInJson(clobString)
+      );
+    }
+
+    return res.json({
+      success: true,
+      dbFlag,
+      data: parsedData
+    });
+
+  } catch (err) {
+    console.error('fetchDhuleDashboardData Error:', err);
+
+    logApiError(
+      req,
+      500,
+      err.message,
+      'Dhule Dashboard Fetch API error'
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: err.message || 'Internal server error'
+    });
+  }
+};
+
 
 module.exports = {
   fetchDashboardDataNew,
@@ -846,4 +999,5 @@ module.exports = {
   fetchWaterTaxTotalDemand,
   fetchMonthwiseData,
   fetchEstateStats,
+  fetchDhuleDashboardData
 };

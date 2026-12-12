@@ -1,4 +1,4 @@
-const { fetchDashboardDataNew, fetchLastSyncDate, fetchULBList, fetchRTSULBWiseData, fetchRTSULBDeptWiseData, fetchRTSULBServiceWiseData, fetchRTSStatusWiseData, fetchRTSApplicationDetailData, fetchMonthwiseData, fetchWaterTaxTotalDemand, fetchEstateStats } = require('./DMADashboard.repo');
+const { fetchDashboardDataNew, fetchLastSyncDate, fetchULBList, fetchRTSULBWiseData, fetchRTSULBDeptWiseData, fetchRTSULBServiceWiseData, fetchRTSStatusWiseData, fetchRTSApplicationDetailData, fetchMonthwiseData, fetchWaterTaxTotalDemand, fetchEstateStats , fetchDhuleDashboardData } = require('./DMADashboard.repo');
 
 /**
  * Service to fetch dashboard data
@@ -98,6 +98,11 @@ async function fetchEstateStatsData(req, res) {
   return await fetchEstateStats(req, res);
 }
 
+
+async function fetchDhuleDashboardDataService(req, res) {
+  return await fetchDhuleDashboardData(req, res);
+}
+
 module.exports = {
   fetchMonthwiseData: fetchMonthwiseDataService,
   fetchDashboardData,
@@ -111,4 +116,5 @@ module.exports = {
   fetchRTSApplicationDetail,
   fetchWaterTaxTotalDemandData,
   fetchEstateStatsData,
+  fetchDhuleDashboardDataService
 };
